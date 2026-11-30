@@ -1,0 +1,85 @@
+{
+  "basics": {
+    "name": "Alex Rivera",
+    "label": "Senior Backend Engineer",
+    "email": "alex.rivera@example.com",
+    "phone": "+1 555 0100",
+    "url": "https://example.com",
+    "summary": "Backend engineer with 4 years building payment and logistics APIs in TypeScript and Python. Cares about reliability, clear interfaces and measurable performance wins.",
+    "location": {
+      "city": "Lisbon",
+      "countryCode": "PT"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "alexr-example",
+        "url": "https://github.com/alexr-example"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Parcelly",
+      "position": "Backend Engineer",
+      "location": "Remote",
+      "startDate": "2023-03",
+      "highlights": [
+        "Redesigned the shipment-tracking API in Node.js and PostgreSQL, cutting p95 latency by 70%",
+        "Built a Kafka-based event pipeline on Kubernetes processing 2M tracking updates per day",
+        "Mentored 3 junior engineers through code review and weekly pairing sessions"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Lisbon",
+      "studyType": "BSc",
+      "area": "Computer Science",
+      "startDate": "2017-09",
+      "endDate": "2020-07"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages",
+      "keywords": [
+        "TypeScript",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "name": "Backend",
+      "keywords": [
+        "Node.js",
+        "Django",
+        "PostgreSQL",
+        "Redis",
+        "Kafka",
+        "REST"
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "keywords": [
+        "Docker",
+        "AWS",
+        "Airflow",
+        "GitHub Actions",
+        "Kubernetes",
+        "Go"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "fluency": "Fluent"
+    },
+    {
+      "language": "Portuguese",
+      "fluency": "Native"
+    }
+  ]
+}

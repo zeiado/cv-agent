@@ -1,5 +1,8 @@
 # cv-agent
 
+[![CI](https://github.com/zeiado/cv-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/zeiado/cv-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Your AI already knows your career. cv-agent turns that into a CV, reviews it, and tailors it to each job, without
 inventing a single fact.**
 
@@ -8,7 +11,10 @@ Code, Cursor, or any MCP client). Your agent does the writing. cv-agent stores y
 made-up claims and renders an ATS-friendly PDF. You don't need an API key or an account, and your data stays on your
 machine.
 
-<!-- TODO: 30-second demo GIF -->
+![cv-agent demo: import, review, job match, catching invented claims, PDF](docs/demo.gif)
+
+*Real CLI output. In step 4 an AI "tailored" the CV by inventing a 70% improvement and Kubernetes experience.
+cv-agent rejects all of it. In normal use your agent calls these as MCP tools, so you never type the commands.*
 
 ## Why another CV tool?
 
@@ -42,29 +48,44 @@ Requires Node 20+.
 **Claude Code**
 
 ```bash
-claude mcp add cv-agent -- npx -y cv-agent serve
+claude mcp add cv-agent -- npx -y cv-agent-mcp serve
 ```
 
 **Claude Desktop / Cursor / other MCP clients:** add to your MCP config:
 
 ```json
-{ "mcpServers": { "cv-agent": { "command": "npx", "args": ["-y", "cv-agent", "serve"] } } }
+{ "mcpServers": { "cv-agent": { "command": "npx", "args": ["-y", "cv-agent-mcp", "serve"] } } }
 ```
 
 Optional: copy `skill/cv-agent` into `~/.claude/skills/` so Claude follows the full workflow automatically.
 
 Then just ask: *"Build my CV with cv-agent"* or *"Tailor my CV to this job: …"*
 
+<details>
+<summary>From source</summary>
+
+```bash
+git clone https://github.com/zeiado/cv-agent && cd cv-agent
+npm install && npm run build
+claude mcp add cv-agent -- node "$(pwd)/dist/cli.js" serve
+```
+
+</details>
+
 ## CLI
 
 ```bash
-npx cv-agent prompt                 # the context-import prompt
-npx cv-agent import answer.txt      # or: pbpaste | npx cv-agent import -
-npx cv-agent lint                   # review the master profile
-npx cv-agent match job.txt          # keyword match vs a job description
-npx cv-agent verify tailored.json   # check a tailored CV for invented facts
-npx cv-agent render -o cv.pdf --md  # PDF (+ Markdown); --letter for US Letter
+npm i -g cv-agent-mcp               # installs the `cv-agent` command
+cv-agent prompt                     # the context-import prompt
+cv-agent import answer.txt          # or: pbpaste | cv-agent import -
+cv-agent lint                       # review the master profile
+cv-agent match job.txt              # keyword match vs a job description
+cv-agent verify tailored.json       # check a tailored CV for invented facts
+cv-agent render -o cv.pdf --md      # PDF (+ Markdown); --letter for US Letter
 ```
+
+Try it on the bundled examples: `cv-agent verify examples/tailored-overclaimed.json --dir /tmp/demo` after
+`cv-agent import examples/profile.json --dir /tmp/demo`.
 
 Data lives in `~/.cv-agent` (override with `--dir` or `CV_AGENT_HOME`).
 
