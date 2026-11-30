@@ -54,7 +54,7 @@ It's excellent, and cv-agent's `profile.json` is JSON Resume, so you can import 
 | --- | --- | --- |
 | [cv-agent-windows-x64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-windows-x64.mcpb) | [cv-agent-macos-arm64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-macos-arm64.mcpb) | [cv-agent-macos-x64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-macos-x64.mcpb) |
 
-**Claude Code** (requires Node 20+)
+**Claude Code** (requires Node 22+)
 
 ```bash
 claude mcp add cv-agent -- npx -y cv-agent-mcp serve

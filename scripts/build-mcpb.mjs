@@ -78,7 +78,7 @@ function manifest(platform) {
       { name: "render_cv", description: "Render an ATS-safe PDF and Markdown" },
       { name: "list_tailored", description: "List saved tailored CVs" },
     ],
-    compatibility: { platforms: [platform], runtimes: { node: ">=20.0.0" } },
+    compatibility: { platforms: [platform], runtimes: { node: ">=22.0.0" } },
   };
 }
 
