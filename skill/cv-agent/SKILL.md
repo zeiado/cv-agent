@@ -1,6 +1,6 @@
 ---
 name: cv-agent
-description: Build, review and tailor the user's CV/resume without inventing anything. Use when the user wants to create or update a CV or resume, get feedback on one, tailor it to a job posting, check ATS keyword match, or export it to PDF. Requires the cv-agent MCP server.
+description: Build, review and tailor the user's CV/resume without inventing anything. Use when the user wants to create or update a CV or resume, import an existing CV (PDF/Word), get feedback on one, tailor it to a job posting, check ATS keyword match, or export it to PDF. Requires the cv-agent MCP server.
 ---
 
 # cv-agent
@@ -16,11 +16,14 @@ these. When the master profile lacks something a job wants, **ask the user**. If
 
 ## Workflow
 
-1. **Get the profile.** Call `get_profile`. If none exists:
-   - If you already know the user well (this conversation or your memory), draft the profile yourself following
+1. **Get the profile.** Call `get_profile`. If none exists, ask whether they have an existing CV.
+   - **They have a CV file (most people):** ask for its path (several versions are welcome, since they get merged), call
+     `read_cv_files`, convert the text exactly as its instructions say (copy, don't improve), then `import_profile`
+     with the same paths as `sourceFiles`. If it reports claims that aren't in the CV, remove them. Never use
+     `allowUnsourced` unless the user explicitly confirms those facts.
+   - **No CV, but you know them well** (this conversation or your memory): draft the profile following
      `get_context_prompt`, show it to them, and import it once they agree.
-   - Otherwise give them the text from `get_context_prompt` to paste into the AI they use most, and import its
-     answer with `import_profile`.
+   - **Otherwise:** give them the text from `get_context_prompt` to paste into the AI they use most, and import its answer.
    - Walk through every `needsConfirmation` item with the user. Then `update_profile` with `confirmedPaths`.
 2. **Review.** Call `review_cv`. Report the deterministic issues briefly, then your own critique using the
    returned rubric. Ask for missing numbers rather than guessing them.

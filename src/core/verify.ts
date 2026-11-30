@@ -114,3 +114,57 @@ export function verifyTailored(master: Resume, tailored: Resume): Verification {
 
   return { ok: !findings.some((f) => f.severity === "error"), findings };
 }
+
+const DATE_KEY = /(^|\.)(startDate|endDate|date)$/;
+const NAME_KEYS: Record<string, string> = {
+  "work": "name", "volunteer": "organization", "projects": "name", "education": "institution",
+  "certificates": "name", "awards": "title", "languages": "language",
+};
+
+/**
+ * Import guard: when a profile is built from the user's existing CV file(s), everything in it must come from
+ * that text. Numbers, names, technologies and skills must appear in the source; bullets should be near-verbatim;
+ * years must match. Catches an agent "improving" the CV while converting it.
+ */
+export function verifyAgainstSource(profile: Resume, sourceText: string): Verification {
+  const findings: Finding[] = [];
+  const err = (path: string, message: string) => findings.push({ severity: "error", path, message });
+  const warn = (path: string, message: string, source?: Finding["source"]) => findings.push({ severity: "warn", path, message, source });
+
+  const words = ` ${norm(sourceText)} `;
+  const mentioned = (s: string) => words.includes(` ${norm(s)} `);
+  const srcMetrics = new Set(metrics(sourceText));
+  const lines = sourceText.split(/\n+/).map((l) => l.trim()).filter((l) => l.length > 3);
+  // Wrapped bullets: also consider each line joined with the next one.
+  const candidates = lines.flatMap((l, i) => (lines[i + 1] ? [l, `${l} ${lines[i + 1]}`] : [l]));
+
+  if (!mentioned(profile.basics.name)) err("basics.name", `"${profile.basics.name}" does not appear in your CV.`);
+
+  for (const { path, text } of corpus(profile)) {
+    if (DATE_KEY.test(path)) {
+      const year = text.match(/^\d{4}/)?.[0];
+      if (year && !words.includes(` ${year} `)) err(path, `Year ${year} does not appear in your CV.`);
+      continue;
+    }
+    for (const m of metrics(text)) if (!srcMetrics.has(m)) err(path, `Number "${m}" does not appear in your CV.`);
+    for (const e of entities(text)) if (!mentioned(e)) err(path, `"${e}" does not appear in your CV.`);
+
+    const section = path.match(/^(\w+)\[\d+\]\.(\w+)/);
+    if (section && NAME_KEYS[section[1]!] === section[2] && !mentioned(text))
+      err(path, `"${text}" does not appear in your CV.`);
+    else if (/\.position$|\.studyType$|\.area$/.test(path) && !mentioned(text))
+      warn(path, `"${text}" is not written this way in your CV. Check it is accurate.`);
+    else if (/^skills\[\d+\]\.keywords/.test(path) && !mentioned(text))
+      err(path, `Skill "${text}" does not appear in your CV.`);
+    else if (/\.(highlights\[\d+\]|summary|description)$/.test(path) || /highlights\[\d+\]$/.test(path)) {
+      let best: Finding["source"];
+      for (const c of candidates) {
+        const o = overlap(text, c);
+        if (!best || o > best.overlap) best = { path: "source", text: c, overlap: Math.round(o * 100) / 100 };
+      }
+      if (!best || best.overlap < 0.5)
+        warn(path, "Doesn't closely match any line in your CV. Keep the original wording unless the user rewrote it.", best);
+    }
+  }
+  return { ok: !findings.some((f) => f.severity === "error"), findings };
+}

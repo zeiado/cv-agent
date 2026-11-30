@@ -4,7 +4,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Resume } from "./schema/resume.js";
-import { Store, parseImport } from "./core/store.js";
+import { Store } from "./core/store.js";
+import { importProfile } from "./core/importer.js";
+import { extractAll, joinDocs } from "./core/extract.js";
 import { lint, type Issue } from "./core/lint.js";
 import { analyzeJob } from "./core/keywords.js";
 import { verifyTailored } from "./core/verify.js";
@@ -15,8 +17,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HELP = `cv-agent: agent-native CV builder, reviewer and tailor
 
 Usage:
-  cv-agent prompt                       Print the prompt to paste into ChatGPT/Claude/Gemini
-  cv-agent import <file|->  [--force]   Save that AI's answer as your master profile
+  cv-agent prompt                       Prompt for ChatGPT/Claude/Gemini to write your profile from memory
+  cv-agent prompt --from-cv <cv.pdf>... Prompt + your existing CV text, ready to paste into any chatbot
+  cv-agent extract <cv.pdf|docx>...     Print the plain text of existing CV files
+  cv-agent import <file|-> [--source <cv.pdf>]... [--force]
+                                        Save the AI's answer as your master profile. With --source it is
+                                        checked against your original CV and invented content is rejected
   cv-agent lint [file]                  Review a CV (default: master profile)
   cv-agent match <job.txt> [file]       Keyword match against a job description
   cv-agent verify <tailored.json>       Check a tailored CV for invented facts
@@ -35,6 +41,9 @@ const { positionals, values } = parseArgs({
     force: { type: "boolean" },
     md: { type: "boolean" },
     letter: { type: "boolean" },
+    "from-cv": { type: "boolean" },
+    source: { type: "string", multiple: true },
+    "allow-unsourced": { type: "boolean" },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -51,20 +60,39 @@ const printIssues = (issues: Issue[]) =>
 async function main() {
   switch (cmd) {
     case "prompt":
-      process.stdout.write(readFileSync(join(ROOT, "prompts", "context-import.md"), "utf8"));
+      if (values["from-cv"]) {
+        if (!args.length) throw new Error("Usage: cv-agent prompt --from-cv <cv.pdf> [more files...]");
+        const text = joinDocs(await extractAll(args));
+        process.stdout.write(readFileSync(join(ROOT, "prompts", "cv-import.md"), "utf8") + "\n" + text + "\n");
+      } else process.stdout.write(readFileSync(join(ROOT, "prompts", "context-import.md"), "utf8"));
+      break;
+
+    case "extract":
+      if (!args.length) throw new Error("Usage: cv-agent extract <cv.pdf|cv.docx> [more files...]");
+      process.stdout.write(joinDocs(await extractAll(args)) + "\n");
       break;
 
     case "import": {
       if (!args[0]) throw new Error("Usage: cv-agent import <file|->");
-      const s = store();
-      if (s.hasProfile() && !values.force) throw new Error(`A profile already exists at ${s.profilePath}. Use --force to replace it.`);
-      const { profile, review } = parseImport(readInput(args[0]));
-      s.saveProfile(profile);
-      s.saveReview(review);
-      console.log(`Saved master profile to ${s.profilePath}`);
-      if (review.length) {
-        console.log(`\n${review.length} item(s) the AI was not sure about. Check these before using the CV:`);
-        review.forEach((r) => console.log(`  ? ${r.path.padEnd(28)} ${r.confidence}${r.note ? `: ${r.note}` : ""}`));
+      const r = await importProfile(store(), readInput(args[0]), {
+        sourceFiles: values.source,
+        overwrite: values.force,
+        allowUnsourced: values["allow-unsourced"],
+      });
+      if (r.saved === false) {
+        console.log(r.reason.replace("(overwrite)", "(--force)").replace("allowUnsourced: true", "--allow-unsourced"));
+        r.findings?.forEach((f) => console.log(`  ${ICON[f.severity]} ${f.path.padEnd(28)} ${f.message}`));
+        process.exitCode = 1;
+        break;
+      }
+      console.log(`Saved master profile to ${r.saved}`);
+      if (values.source?.length) {
+        const errors = r.sourceCheck?.filter((f) => f.severity === "error").length ?? 0;
+        console.log(errors ? `Saved with ${errors} claim(s) not in your CV (--allow-unsourced).` : "Checked against your CV: nothing invented.");
+      }
+      if (r.needsConfirmation.length) {
+        console.log(`\n${r.needsConfirmation.length} item(s) to check before using the CV:`);
+        r.needsConfirmation.forEach((x) => console.log(`  ? ${x.path.padEnd(28)} ${x.note ?? x.confidence}`));
       }
       break;
     }

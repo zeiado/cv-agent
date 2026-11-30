@@ -21,7 +21,7 @@ cv-agent rejects all of it. In normal use your agent calls these as MCP tools, s
 
 |                                          | cv-agent | Typical AI resume builders |
 | ---------------------------------------- | :------: | :------------------------: |
-| Starts from what your AI already knows   | ✅       | Blank form or CV upload    |
+| Starts from your existing CV *or* what your AI already knows | ✅ | Blank form or CV upload |
 | Runs in your existing agent, no API key  | ✅       | Their app, your API key or a subscription |
 | **Blocks invented numbers, employers, skills** | ✅ | ❌ (happily writes "improved X by 40%") |
 | Open data format (JSON Resume)           | ✅       | Often proprietary          |
@@ -32,9 +32,13 @@ It's excellent, and cv-agent's `profile.json` is JSON Resume, so you can import 
 
 ## How it works
 
-1. **Bring your context.** Run `cv-agent prompt` (or ask your agent) and paste the prompt into the AI you talk to most.
-   It writes your profile as JSON Resume, using only facts it actually knows and marking anything it guessed.
-2. **Import and confirm.** cv-agent saves it as your *master profile* and lists the guessed items for you to confirm.
+1. **Start from what you have.** Either:
+   - **Your existing CV(s):** PDF or Word, and several old versions are fine. Your agent converts them into one profile.
+     cv-agent checks the result against the original files, so even this step can't add a number, skill or employer
+     that isn't in your CV.
+   - **What your AI already knows about you:** run `cv-agent prompt` and paste it into the AI you talk to most. It
+     writes your profile using only facts it actually knows, and marks anything it guessed.
+2. **Confirm.** cv-agent saves your *master profile* and lists anything uncertain for you to check.
 3. **Review.** Deterministic checks (weak verbs, missing metrics, dates, length, ATS formatting) plus a rubric your
    agent uses for a real critique.
 4. **Tailor.** Paste a job description. You get keyword matches and honest gaps. Your agent selects, reorders and
@@ -85,6 +89,8 @@ claude mcp add cv-agent -- node "$(pwd)/dist/cli.js" serve
 ```bash
 npm i -g cv-agent-mcp               # installs the `cv-agent` command
 cv-agent prompt                     # the context-import prompt
+cv-agent prompt --from-cv old.pdf   # conversion prompt + your CV text, paste into any chatbot
+cv-agent import answer.json --source old.pdf   # import, checked against your original CV
 cv-agent import answer.txt          # or: pbpaste | cv-agent import -
 cv-agent lint                       # review the master profile
 cv-agent match job.txt              # keyword match vs a job description
@@ -101,8 +107,9 @@ Data lives in `~/.cv-agent` (override with `--dir` or `CV_AGENT_HOME`).
 
 | Tool | What it does |
 | --- | --- |
+| `read_cv_files` | Read your existing CV(s): PDF, DOCX, TXT, MD |
 | `get_context_prompt` | The prompt for exporting your profile from another AI |
-| `import_profile` | Validate and save the master profile; returns items to confirm |
+| `import_profile` | Save the master profile, checked against your original CV files when given |
 | `get_profile` / `update_profile` | Read / edit the master profile |
 | `review_cv` | Deterministic checks and a review rubric |
 | `analyze_job` | Keywords, gaps and match score for a job description |

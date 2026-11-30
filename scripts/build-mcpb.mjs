@@ -67,8 +67,9 @@ function manifest(platform) {
       },
     },
     tools: [
+      { name: "read_cv_files", description: "Read your existing CV files (PDF, DOCX, TXT, MD)" },
       { name: "get_context_prompt", description: "Prompt for exporting your profile from another AI" },
-      { name: "import_profile", description: "Validate and save your master profile" },
+      { name: "import_profile", description: "Save your master profile, checked against your original CV" },
       { name: "get_profile", description: "Read your master profile" },
       { name: "update_profile", description: "Edit your master profile" },
       { name: "review_cv", description: "Check a CV and return a review rubric" },

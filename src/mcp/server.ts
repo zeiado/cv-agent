@@ -5,7 +5,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { Resume } from "../schema/resume.js";
-import { Store, parseImport } from "../core/store.js";
+import { Store } from "../core/store.js";
+import { importProfile } from "../core/importer.js";
+import { extractAll, joinDocs } from "../core/extract.js";
 import { lint } from "../core/lint.js";
 import { analyzeJob } from "../core/keywords.js";
 import { verifyTailored } from "../core/verify.js";
@@ -25,7 +27,8 @@ export async function startServer(dir?: string) {
     { name: "cv-agent", version: VERSION },
     {
       instructions:
-        "cv-agent stores the user's master CV profile and produces tailored CVs. Workflow: get_context_prompt -> " +
+        "cv-agent stores the user's master CV profile and produces tailored CVs. Workflow: build the profile (read_cv_files if the " +
+        "user has an existing CV, otherwise get_context_prompt) -> " +
         "import_profile -> review_cv -> analyze_job -> tailor_cv -> render_cv. Never invent experience, numbers, " +
         "employers or skills; tailor_cv rejects them. If you already know the user well from this conversation or memory, " +
         "you may draft the profile yourself following get_context_prompt, but confirm uncertain items with the user.",
@@ -43,19 +46,43 @@ export async function startServer(dir?: string) {
   );
 
   server.registerTool(
+    "read_cv_files",
+    {
+      title: "Read existing CV files",
+      description:
+        "Extract the text of the user's existing CV(s): PDF, DOCX, TXT or MD. Several files are fine (e.g. older versions); they get merged. " +
+        "Returns the text plus conversion instructions. Convert it to a profile following the instructions exactly, then call " +
+        "import_profile with the same paths as sourceFiles so the result is checked against the originals.",
+      inputSchema: { paths: z.array(z.string()).min(1).describe("Absolute paths to the CV files") },
+    },
+    safe(async ({ paths }: { paths: string[] }) => {
+      const docs = await extractAll(paths);
+      return {
+        files: docs.map((d) => ({ file: d.file, characters: d.text.length })),
+        instructions: readPrompt("cv-import.md"),
+        text: joinDocs(docs),
+      };
+    }),
+  );
+
+  server.registerTool(
     "import_profile",
     {
       title: "Import master profile",
-      description: "Validate and save the master profile. Accepts the raw text the user's AI returned (JSON, optionally inside ```json fences). Returns items the AI marked inferred/unsure so you can confirm them with the user.",
-      inputSchema: { text: z.string().describe("The AI's output: a JSON Resume object, optionally with a _review array") , overwrite: z.boolean().default(false) },
+      description:
+        "Validate and save the master profile. Accepts JSON Resume text (optionally inside ```json fences, with a _review array). " +
+        "If it was converted from CV files, pass them as sourceFiles: everything is checked against the original text and invented " +
+        "content is rejected. Returns items to confirm with the user.",
+      inputSchema: {
+        text: z.string().describe("A JSON Resume object, optionally with a _review array"),
+        sourceFiles: z.array(z.string()).optional().describe("The CV files this profile was converted from (same paths as read_cv_files)"),
+        overwrite: z.boolean().default(false),
+        allowUnsourced: z.boolean().default(false).describe("Only after the user confirmed the flagged claims are true"),
+      },
     },
-    safe(({ text, overwrite }: { text: string; overwrite: boolean }) => {
-      if (store.hasProfile() && !overwrite) throw new Error("A profile already exists. Ask the user before replacing it, then call again with overwrite: true, or use update_profile.");
-      const { profile, review } = parseImport(text);
-      store.saveProfile(profile);
-      store.saveReview(review);
-      return { saved: store.profilePath, needsConfirmation: review, lint: lint(profile) };
-    }),
+    safe(({ text, sourceFiles, overwrite, allowUnsourced }: { text: string; sourceFiles?: string[]; overwrite: boolean; allowUnsourced: boolean }) =>
+      importProfile(store, text, { sourceFiles, overwrite, allowUnsourced }),
+    ),
   );
 
   server.registerTool(
