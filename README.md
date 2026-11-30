@@ -44,15 +44,22 @@ It's excellent, and cv-agent's `profile.json` is JSON Resume, so you can import 
 
 ## Install
 
-Requires Node 20+.
+**Claude Desktop: one click, nothing else to install.** Download the bundle for your computer and double-click it:
 
-**Claude Code**
+| Windows | Mac (Apple Silicon) | Mac (Intel) |
+| --- | --- | --- |
+| [cv-agent-windows-x64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-windows-x64.mcpb) | [cv-agent-macos-arm64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-macos-arm64.mcpb) | [cv-agent-macos-x64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-macos-x64.mcpb) |
+
+**Claude Code** (requires Node 20+)
 
 ```bash
 claude mcp add cv-agent -- npx -y cv-agent-mcp serve
 ```
 
-**Claude Desktop / Cursor / other MCP clients:** add to your MCP config:
+cv-agent is also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.zeiado/cv-agent`.
+
+**Cursor / other MCP clients:** add to your MCP config:
 
 ```json
 { "mcpServers": { "cv-agent": { "command": "npx", "args": ["-y", "cv-agent-mcp", "serve"] } } }

@@ -22,3 +22,22 @@ jobs:
       - run: npm test
       - name: Render example CV
         run: node dist/cli.js render examples/profile.json -o example.pdf
+
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Validate and pack a Claude Desktop bundle
+        run: node scripts/build-mcpb.mjs --pack --target linux-x64
+      - name: Bundle smoke test
+        run: |
+          mkdir smoke && cd smoke && unzip -q ../build/cv-agent-linux-x64.mcpb
+          node dist/cli.js import ../examples/profile.json --dir home
+          node dist/cli.js render --dir home -o cv.pdf
+          ls -la cv.pdf ../build/*.mcpb

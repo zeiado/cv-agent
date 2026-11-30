@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.zeiado/cv-agent",
+  "title": "cv-agent",
+  "description": "Build, review and tailor your CV inside your AI agent, without inventing experience.",
+  "repository": {
+    "url": "https://github.com/zeiado/cv-agent",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "cv-agent-mcp",
+      "version": "0.2.0",
+      "runtimeHint": "npx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

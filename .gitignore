@@ -3,3 +3,4 @@ dist/
 *.pdf
 !examples/*.pdf
 .cv-agent/
+build/

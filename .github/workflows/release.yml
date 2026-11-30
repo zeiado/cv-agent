@@ -1,9 +1,10 @@
 name: Release
 
-# Publishes to npm when a GitHub release is published (tag vX.Y.Z).
-# Uses npm trusted publishing (OIDC): no NPM_TOKEN secret and no 2FA prompt.
-# One-time setup on npmjs.com: package settings -> Trusted Publisher -> GitHub Actions,
-#   owner: zeiado, repository: cv-agent, workflow filename: release.yml
+# Runs when a GitHub release is published (tag vX.Y.Z):
+#   1. npm      - test, then publish cv-agent-mcp with npm trusted publishing (OIDC, no token, provenance)
+#   2. registry - publish server.json to the official MCP Registry (GitHub OIDC)
+#   3. bundles  - build per-platform Claude Desktop bundles (.mcpb) and attach them to the release
+# See docs/RELEASING.md for the one-time npm setup.
 
 on:
   release:
@@ -11,36 +12,90 @@ on:
 
 permissions:
   contents: read
-  id-token: write # required for trusted publishing and provenance
+  id-token: write
 
 jobs:
-  publish:
+  npm:
     runs-on: ubuntu-latest
     environment: npm
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
+      - run: npm install -g npm@latest # trusted publishing needs npm >= 11.5.1
 
-      # Trusted publishing needs npm >= 11.5.1
-      - run: npm install -g npm@latest
-
-      - name: Check tag matches package.json version
+      - name: Check tag matches package.json and server.json
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          PKG="$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$PKG" ]; then
-            echo "::error::Release tag v$TAG does not match package.json version $PKG"
-            exit 1
-          fi
+          for v in "$(node -p "require('./package.json').version")" \
+                   "$(node -p "require('./server.json').version")" \
+                   "$(node -p "require('./server.json').packages[0].version")"; do
+            if [ "$v" != "$TAG" ]; then echo "::error::Tag v$TAG does not match version $v"; exit 1; fi
+          done
 
       - run: npm ci
       - run: npm run build
       - run: npm test
       - run: node dist/cli.js render examples/profile.json -o example.pdf
-
       - run: npm publish
+
+  registry:
+    needs: npm
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for the npm version to be visible
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do
+            npm view "cv-agent-mcp@$V" version 2>/dev/null && exit 0
+            sleep 10
+          done
+          echo "::error::cv-agent-mcp@$V not visible on npm"; exit 1
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
+
+  bundles:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # upload release assets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/build-mcpb.mjs --pack
+      - name: Attach bundles to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" build/*.mcpb --clobber

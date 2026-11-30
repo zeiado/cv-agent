@@ -13,6 +13,7 @@ import { renderMarkdown, renderPdf, TEMPLATES } from "../render/index.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const readPrompt = (name: string) => readFileSync(join(ROOT, "prompts", name), "utf8");
+const VERSION: string = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 
 const json = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
 const fail = (e: unknown) => ({ isError: true, content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }] });
@@ -21,7 +22,7 @@ const safe = <A,>(fn: (a: A) => unknown) => async (a: A) => { try { return json(
 export async function startServer(dir?: string) {
   const store = new Store(dir);
   const server = new McpServer(
-    { name: "cv-agent", version: "0.1.0" },
+    { name: "cv-agent", version: VERSION },
     {
       instructions:
         "cv-agent stores the user's master CV profile and produces tailored CVs. Workflow: get_context_prompt -> " +

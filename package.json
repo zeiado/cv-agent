@@ -1,6 +1,7 @@
 {
   "name": "cv-agent-mcp",
-  "version": "0.1.0",
+  "mcpName": "io.github.zeiado/cv-agent",
+  "version": "0.2.0",
   "description": "Agent-native CV builder, reviewer and tailor. Runs inside your AI agent as an MCP server — no API key, no invented experience.",
   "type": "module",
   "bin": {
@@ -22,7 +23,9 @@
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepublishOnly": "npm run build && npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "version": "node scripts/sync-version.mjs && git add server.json",
+    "build:mcpb": "npm run build && node scripts/build-mcpb.mjs"
   },
   "repository": {
     "type": "git",

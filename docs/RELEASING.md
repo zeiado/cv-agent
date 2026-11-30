@@ -1,26 +1,29 @@
 # Releasing
 
-Releases are published to npm by `.github/workflows/release.yml` using npm trusted publishing. Nobody needs an npm
-token or a 2FA prompt.
+Publishing a GitHub release runs `.github/workflows/release.yml`, which:
 
-## One-time setup (already done if the Trusted Publisher section on npm is filled in)
-
-On https://www.npmjs.com/package/cv-agent-mcp/access → **Trusted Publisher** → **GitHub Actions**:
-
-| Field | Value |
-| --- | --- |
-| Organization or user | `zeiado` |
-| Repository | `cv-agent` |
-| Workflow filename | `release.yml` |
-| Environment | `npm` |
+1. **npm**: checks that the tag matches `package.json` and `server.json`, then builds, tests and publishes
+   `cv-agent-mcp` using npm trusted publishing (no token, no 2FA prompt, provenance attached).
+2. **registry**: publishes `server.json` to the official MCP Registry as `io.github.zeiado/cv-agent`.
+3. **bundles**: builds `.mcpb` Claude Desktop bundles (Windows x64, macOS arm64/x64, Linux x64) and attaches them
+   to the release. The README links to `releases/latest/download/...`, so it always points at the newest bundles.
 
 ## Cutting a release
 
 ```bash
-npm version patch          # or minor / major: bumps package.json and creates tag vX.Y.Z
+npm version minor          # or patch / major: bumps package.json, syncs server.json, commits and tags vX.Y.Z
 git push --follow-tags
 gh release create "v$(node -p "require('./package.json').version")" --generate-notes
 ```
 
-Publishing the GitHub release triggers the workflow, which checks that the tag matches `package.json`, builds, tests,
-renders the example CV and runs `npm publish`, with provenance attached automatically.
+## One-time npm setup
+
+https://www.npmjs.com/package/cv-agent-mcp/access → **Trusted Publisher** → **GitHub Actions**:
+owner `zeiado`, repository `cv-agent`, workflow `release.yml`, environment `npm`.
+
+## Building bundles locally
+
+```bash
+npm run build:mcpb                          # staging folders for all targets in build/
+node scripts/build-mcpb.mjs --target windows-x64
+```
