@@ -1,6 +1,7 @@
 # cv-agent
 
 [![CI](https://github.com/zeiado/cv-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/zeiado/cv-agent/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/cv-agent-mcp.svg)](https://www.npmjs.com/package/cv-agent-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Your AI already knows your career. cv-agent turns that into a CV, reviews it, and tailors it to each job, without
