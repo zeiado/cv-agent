@@ -1,0 +1,15 @@
+Senior Backend Engineer — Logistics Platform
+
+We're looking for a backend engineer to scale our real-time shipment platform.
+
+What you'll do
+- Design and operate high-throughput APIs and event pipelines
+- Own reliability: observability, incident response, idempotent processing
+- Mentor engineers and lead technical design reviews
+
+Requirements
+- 4+ years of experience with Node.js or TypeScript in production
+- Strong PostgreSQL and data modelling skills
+- Experience with Kafka or similar event streaming
+- Experience with Kubernetes and AWS
+- Familiarity with Go is a plus

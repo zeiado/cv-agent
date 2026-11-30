@@ -1,0 +1,55 @@
+{
+  "basics": {
+    "name": "Alex Rivera",
+    "label": "Backend Engineer",
+    "email": "alex.rivera@example.com",
+    "phone": "+1 555 0100",
+    "url": "https://example.com",
+    "summary": "Backend engineer with 4 years building payment and logistics APIs in TypeScript and Python. Cares about reliability, clear interfaces and measurable performance wins.",
+    "location": { "city": "Lisbon", "countryCode": "PT" },
+    "profiles": [{ "network": "GitHub", "username": "alexr-example", "url": "https://github.com/alexr-example" }]
+  },
+  "work": [
+    {
+      "name": "Parcelly",
+      "position": "Backend Engineer",
+      "location": "Remote",
+      "startDate": "2023-03",
+      "highlights": [
+        "Redesigned the shipment-tracking API in Node.js and PostgreSQL, cutting p95 latency from 900ms to 180ms",
+        "Introduced idempotency keys and an outbox pattern for carrier webhooks, eliminating duplicate shipment events",
+        "Built a Kafka-based event pipeline processing 2M tracking updates per day",
+        "Mentored 3 junior engineers through code review and weekly pairing sessions"
+      ]
+    },
+    {
+      "name": "Finlo",
+      "position": "Software Engineer",
+      "location": "Lisbon",
+      "startDate": "2021-01",
+      "endDate": "2023-02",
+      "highlights": [
+        "Maintained Python/Django payment reconciliation services handling $40M monthly volume",
+        "Automated nightly reconciliation reports with Airflow, saving the finance team 10 hours a week",
+        "Added contract tests to the public REST API, reducing integration bugs reported by partners by 35%"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "tinyqueue",
+      "description": "Open-source Redis-backed job queue for TypeScript.",
+      "url": "https://github.com/alexr-example/tinyqueue",
+      "highlights": ["Reached 600 GitHub stars; used in production by several small startups"]
+    }
+  ],
+  "education": [
+    { "institution": "University of Lisbon", "studyType": "BSc", "area": "Computer Science", "startDate": "2017-09", "endDate": "2020-07" }
+  ],
+  "skills": [
+    { "name": "Languages", "keywords": ["TypeScript", "Python", "SQL"] },
+    { "name": "Backend", "keywords": ["Node.js", "Django", "PostgreSQL", "Redis", "Kafka", "REST"] },
+    { "name": "Infrastructure", "keywords": ["Docker", "AWS", "Airflow", "GitHub Actions"] }
+  ],
+  "languages": [{ "language": "English", "fluency": "Fluent" }, { "language": "Portuguese", "fluency": "Native" }]
+}

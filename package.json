@@ -1,0 +1,47 @@
+{
+  "name": "cv-agent",
+  "version": "0.1.0",
+  "description": "Agent-native CV builder, reviewer and tailor. Runs inside your AI agent as an MCP server — no API key, no invented experience.",
+  "type": "module",
+  "bin": {
+    "cv-agent": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "prompts",
+    "templates",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "cv",
+    "resume",
+    "mcp",
+    "ats",
+    "json-resume",
+    "claude",
+    "ai-agent"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@myriaddreamin/typst-ts-node-compiler": "^0.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
