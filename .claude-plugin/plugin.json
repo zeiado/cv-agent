@@ -1,6 +1,6 @@
 {
   "name": "cv-agent",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Build, review and tailor your CV without inventing experience. Imports your existing CV, interviews you about gaps, and renders ATS-safe PDFs.",
   "author": {
     "name": "zeiado",
