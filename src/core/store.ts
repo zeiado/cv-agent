@@ -41,6 +41,15 @@ export function parseImport(raw: string | unknown): ImportResult {
   return { profile: profile as Resume, review: _review.filter((r) => r.confidence !== "known") };
 }
 
+export interface EvidenceEntry {
+  path: string;
+  value: unknown;
+  source: "user-confirmed";
+  /** The user's own words confirming the fact. */
+  confirmation: string;
+  at: string;
+}
+
 export class Store {
   readonly dir: string;
   constructor(dir?: string) {
@@ -59,6 +68,11 @@ export class Store {
 
   loadReview(): ReviewItem[] { return existsSync(this.reviewPath) ? readJson(this.reviewPath) : []; }
   saveReview(items: ReviewItem[]) { writeJson(this.reviewPath, items); }
+
+  /** Append-only log of facts the user confirmed in conversation (where each addition came from). */
+  get evidencePath() { return join(this.dir, "profile.evidence.json"); }
+  loadEvidence(): EvidenceEntry[] { return existsSync(this.evidencePath) ? readJson(this.evidencePath) : []; }
+  addEvidence(e: EvidenceEntry) { writeJson(this.evidencePath, [...this.loadEvidence(), e]); }
 
   saveTailored(name: string, r: Resume): string {
     const p = join(this.dir, "tailored", `${slug(name)}.json`);

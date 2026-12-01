@@ -1,0 +1,15 @@
+Platform Engineer, Payments Infrastructure
+
+You'll build the infrastructure our payment services run on.
+
+Responsibilities
+- Run and scale our Kubernetes clusters on AWS
+- Manage infrastructure as code with Terraform
+- Improve observability: metrics, tracing and alerting with Prometheus and Grafana
+- Partner with backend teams on reliable, idempotent payment flows
+
+Requirements
+- 3+ years of experience with Kubernetes in production
+- Experience with Terraform and AWS
+- Proficiency in Go or Python
+- Familiarity with PostgreSQL and Kafka is a plus

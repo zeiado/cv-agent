@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Resume } from "./schema/resume.js";
@@ -9,6 +9,7 @@ import { importProfile } from "./core/importer.js";
 import { extractAll, joinDocs } from "./core/extract.js";
 import { lint, type Issue } from "./core/lint.js";
 import { analyzeJob } from "./core/keywords.js";
+import { planGaps } from "./core/gaps.js";
 import { verifyTailored } from "./core/verify.js";
 import { renderMarkdown, renderPdf } from "./render/index.js";
 
@@ -25,6 +26,8 @@ Usage:
                                         checked against your original CV and invented content is rejected
   cv-agent lint [file]                  Review a CV (default: master profile)
   cv-agent match <job.txt> [file]       Keyword match against a job description
+  cv-agent gaps <job.txt>...            Skills your target jobs want that your profile doesn't show,
+                                        ranked by how many of the jobs ask for them
   cv-agent verify <tailored.json>       Check a tailored CV for invented facts
   cv-agent render [file] [-o out.pdf] [--md] [--letter]
   cv-agent serve                        Run the MCP server (stdio)
@@ -111,6 +114,15 @@ async function main() {
       console.log(`Keyword match ${a.matchScore}%\n`);
       console.log(`  Matched: ${a.matched.join(", ") || "(none)"}`);
       console.log(`  Missing: ${a.missing.join(", ") || "(none)"}`);
+      break;
+    }
+
+    case "gaps": {
+      if (!args.length) throw new Error("Usage: cv-agent gaps <job1.txt> [job2.txt ...]");
+      const plan = planGaps(args.map((f) => ({ name: basename(f).replace(/\.\w+$/, ""), description: readInput(f) })), store().loadProfile());
+      for (const j of plan.jobs) console.log(`  ${j.name.padEnd(24)} keyword match ${j.matchScore}%`);
+      console.log(plan.gaps.length ? "\nGaps (ask yourself honestly: have I done this, or something close?):" : "\nNo skill gaps found.");
+      for (const g of plan.gaps) console.log(`  ${g.leverage.toUpperCase().padEnd(7)} ${g.term.padEnd(20)} ${g.jobs.join(", ")}`);
       break;
     }
 

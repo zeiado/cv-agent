@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "cv-agent": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "cv-agent-mcp@0.3.0",
+        "serve"
+      ]
+    }
+  }
+}

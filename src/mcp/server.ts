@@ -10,6 +10,7 @@ import { importProfile } from "../core/importer.js";
 import { extractAll, joinDocs } from "../core/extract.js";
 import { lint } from "../core/lint.js";
 import { analyzeJob } from "../core/keywords.js";
+import { addConfirmedFact, planGaps, type JobInput } from "../core/gaps.js";
 import { verifyTailored } from "../core/verify.js";
 import { renderMarkdown, renderPdf, TEMPLATES } from "../render/index.js";
 
@@ -29,7 +30,7 @@ export async function startServer(dir?: string) {
       instructions:
         "cv-agent stores the user's master CV profile and produces tailored CVs. Workflow: build the profile (read_cv_files if the " +
         "user has an existing CV, otherwise get_context_prompt) -> " +
-        "import_profile -> review_cv -> analyze_job -> tailor_cv -> render_cv. Never invent experience, numbers, " +
+        "import_profile -> review_cv -> analyze_job (and plan_gap_interview for gaps) -> tailor_cv -> render_cv. Never invent experience, numbers, " +
         "employers or skills; tailor_cv rejects them. If you already know the user well from this conversation or memory, " +
         "you may draft the profile yourself following get_context_prompt, but confirm uncertain items with the user.",
     },
@@ -124,10 +125,48 @@ export async function startServer(dir?: string) {
     "analyze_job",
     {
       title: "Analyze job description",
-      description: "Extract keywords and requirement lines from a job description and match them against the master profile. Returns a keyword match score, matched and missing terms. Missing terms are gaps, not things to add unless the user confirms they have them.",
+      description: "Extract keywords and requirement lines from a job description and match them against the master profile. Returns a keyword match score, matched and missing terms, and the tailoring guide to follow. Missing terms are gaps, not things to add: use plan_gap_interview to ask the user about them.",
       inputSchema: { jobDescription: z.string() },
     },
-    safe(({ jobDescription }: { jobDescription: string }) => analyzeJob(jobDescription, store.loadProfile())),
+    safe(({ jobDescription }: { jobDescription: string }) => ({
+      ...analyzeJob(jobDescription, store.loadProfile()),
+      tailoringGuide: readPrompt("tailoring-guide.md"),
+    })),
+  );
+
+  server.registerTool(
+    "plan_gap_interview",
+    {
+      title: "Plan gap interview",
+      description:
+        "For one or more job descriptions, find skills the jobs want that the master profile doesn't show, de-duplicated and " +
+        "ranked by how many applications each affects. Returns the gaps plus an interview guide: ask the user about each gap " +
+        "to surface real experience they forgot to list, then record only what they confirm with add_confirmed_fact.",
+      inputSchema: {
+        jobs: z.array(z.object({ name: z.string().describe('Short label, e.g. "Acme backend"'), description: z.string() })).min(1),
+      },
+    },
+    safe(({ jobs }: { jobs: JobInput[] }) => ({ ...planGaps(jobs, store.loadProfile()), interviewGuide: readPrompt("gap-interview.md") })),
+  );
+
+  server.registerTool(
+    "add_confirmed_fact",
+    {
+      title: "Add a user-confirmed fact",
+      description:
+        "Add ONE fact to the master profile after the user explicitly confirmed it is accurate as written. target is a list " +
+        'inside an entry ("work[0].highlights", "skills[1].keywords", "education[0].courses") with a string value, or a ' +
+        'section ("projects", "work", "certificates", "volunteer", "skills") with one entry object. The user\'s confirmation ' +
+        "is logged with the fact. After this, tailor_cv accepts it.",
+      inputSchema: {
+        target: z.string(),
+        value: z.union([z.string(), z.record(z.string(), z.unknown())]),
+        userConfirmation: z.string().describe('The user\'s own words confirming it, e.g. "yes, that\'s accurate"'),
+      },
+    },
+    safe(({ target, value, userConfirmation }: { target: string; value: unknown; userConfirmation: string }) =>
+      addConfirmedFact(store, target, value, userConfirmation),
+    ),
   );
 
   server.registerTool(

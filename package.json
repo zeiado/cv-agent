@@ -11,7 +11,7 @@
     "dist",
     "prompts",
     "templates",
-    "skill",
+    "skills",
     "README.md",
     "LICENSE"
   ],
@@ -24,7 +24,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepublishOnly": "npm run build && npm test",
-    "version": "node scripts/sync-version.mjs && git add server.json",
+    "version": "node scripts/sync-version.mjs && git add server.json .claude-plugin/plugin.json .mcp.json",
     "build:mcpb": "npm run build && node scripts/build-mcpb.mjs"
   },
   "repository": {

@@ -1,0 +1,12 @@
+{
+  "name": "zeiado",
+  "description": "Plugins by zeiado",
+  "owner": { "name": "zeiado", "url": "https://github.com/zeiado" },
+  "plugins": [
+    {
+      "name": "cv-agent",
+      "source": "./",
+      "description": "Build, review and tailor your CV without inventing experience."
+    }
+  ]
+}

@@ -74,6 +74,8 @@ function manifest(platform) {
       { name: "update_profile", description: "Edit your master profile" },
       { name: "review_cv", description: "Check a CV and return a review rubric" },
       { name: "analyze_job", description: "Keyword match and gaps for a job description" },
+      { name: "plan_gap_interview", description: "Find gaps across your target jobs and plan an honest interview" },
+      { name: "add_confirmed_fact", description: "Add a fact you confirmed to your profile" },
       { name: "tailor_cv", description: "Save a tailored CV, only if it invents nothing" },
       { name: "render_cv", description: "Render an ATS-safe PDF and Markdown" },
       { name: "list_tailored", description: "List saved tailored CVs" },

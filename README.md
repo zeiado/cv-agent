@@ -41,10 +41,13 @@ It's excellent, and cv-agent's `profile.json` is JSON Resume, so you can import 
 2. **Confirm.** cv-agent saves your *master profile* and lists anything uncertain for you to check.
 3. **Review.** Deterministic checks (weak verbs, missing metrics, dates, length, ATS formatting) plus a rubric your
    agent uses for a real critique.
-4. **Tailor.** Paste a job description. You get keyword matches and honest gaps. Your agent selects, reorders and
-   rewords. `tailor_cv` then checks every bullet against your master profile and **rejects any number, technology,
-   employer, title, date or skill that isn't in it**.
-5. **Render** to PDF and Markdown.
+4. **Fill real gaps.** Give it the jobs you're applying to. It ranks the skills they want that your profile doesn't
+   show, by how many applications each affects. Then your agent interviews you about them, one question at a time
+   and without leading questions, to surface experience you forgot to list. Only what you confirm is added, with your
+   confirmation logged next to it.
+5. **Tailor.** Your agent selects, reorders and rephrases for each job. `tailor_cv` then checks every bullet against
+   your master profile and **rejects any number, technology, employer, title, date or skill that isn't in it**.
+6. **Render** to PDF and Markdown.
 
 ## Install
 
@@ -54,11 +57,14 @@ It's excellent, and cv-agent's `profile.json` is JSON Resume, so you can import 
 | --- | --- | --- |
 | [cv-agent-windows-x64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-windows-x64.mcpb) | [cv-agent-macos-arm64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-macos-arm64.mcpb) | [cv-agent-macos-x64.mcpb](https://github.com/zeiado/cv-agent/releases/latest/download/cv-agent-macos-x64.mcpb) |
 
-**Claude Code** (requires Node 22+)
+**Claude Code plugin** (MCP server and workflow skill in one step; requires Node 22+). In Claude Code:
 
-```bash
-claude mcp add cv-agent -- npx -y cv-agent-mcp serve
 ```
+/plugin install cv-agent --marketplace zeiado/cv-agent
+```
+
+On older Claude Code versions: `/plugin marketplace add zeiado/cv-agent`, then `/plugin install cv-agent@zeiado`.
+Or add just the MCP server: `claude mcp add cv-agent -- npx -y cv-agent-mcp serve`.
 
 cv-agent is also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io) as
 `io.github.zeiado/cv-agent`.
@@ -69,7 +75,7 @@ cv-agent is also listed in the [official MCP Registry](https://registry.modelcon
 { "mcpServers": { "cv-agent": { "command": "npx", "args": ["-y", "cv-agent-mcp", "serve"] } } }
 ```
 
-Optional: copy `skill/cv-agent` into `~/.claude/skills/` so Claude follows the full workflow automatically.
+Not using the plugin? Copy `skills/cv-agent` into `~/.claude/skills/` so Claude follows the full workflow.
 
 Then just ask: *"Build my CV with cv-agent"* or *"Tailor my CV to this job: …"*
 
@@ -94,6 +100,7 @@ cv-agent import answer.json --source old.pdf   # import, checked against your or
 cv-agent import answer.txt          # or: pbpaste | cv-agent import -
 cv-agent lint                       # review the master profile
 cv-agent match job.txt              # keyword match vs a job description
+cv-agent gaps job1.txt job2.txt     # skills your target jobs want that your profile doesn't show
 cv-agent verify tailored.json       # check a tailored CV for invented facts
 cv-agent render -o cv.pdf --md      # PDF (+ Markdown); --letter for US Letter
 ```
@@ -113,6 +120,8 @@ Data lives in `~/.cv-agent` (override with `--dir` or `CV_AGENT_HOME`).
 | `get_profile` / `update_profile` | Read / edit the master profile |
 | `review_cv` | Deterministic checks and a review rubric |
 | `analyze_job` | Keywords, gaps and match score for a job description |
+| `plan_gap_interview` | Gaps across one or more jobs, ranked by leverage, plus the interview guide |
+| `add_confirmed_fact` | Add one fact the user confirmed, with the confirmation logged |
 | `tailor_cv` | Save a tailored CV, but only if it invents nothing |
 | `render_cv` | PDF and Markdown output |
 | `list_tailored` | Saved tailored CVs |

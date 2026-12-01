@@ -27,12 +27,15 @@ these. When the master profile lacks something a job wants, **ask the user**. If
    - Walk through every `needsConfirmation` item with the user. Then `update_profile` with `confirmedPaths`.
 2. **Review.** Call `review_cv`. Report the deterministic issues briefly, then your own critique using the
    returned rubric. Ask for missing numbers rather than guessing them.
-3. **Tailor** for a job description:
-   - `analyze_job` for keywords, gaps and the match score.
-   - Tell the user the real gaps. For each one, ask whether they have that experience. Never quietly add it.
-   - Build the tailored JSON Resume: choose the most relevant entries and bullets, reorder by relevance, and reword
-     using the job's terminology **only where it describes the same fact**. Adjust the headline and summary.
-   - `tailor_cv`. If it returns errors, fix them and resubmit. Show any warnings to the user.
-4. **Render.** Call `render_cv` and give the user the PDF path. Ask if they want US Letter instead of A4.
+3. **Find the gaps** (one job or several the user is applying to): call `plan_gap_interview` with all of them.
+   Tell the user the match scores, then run the interview exactly as its `interviewGuide` says: highest-leverage gap
+   first, one question at a time, and no leading questions. Record only what the user confirms, with
+   `add_confirmed_fact`. Real gaps stay gaps.
+4. **Tailor** for each job:
+   - `analyze_job` gives keywords, the match score and the `tailoringGuide`. Follow the guide: select, order and
+     rephrase the same facts; never inflate scope or upgrade the user's role.
+   - Build the tailored JSON Resume and submit it with `tailor_cv`. If it returns errors, fix them and resubmit.
+     Show any warnings to the user.
+5. **Render.** Call `render_cv` and give the user the PDF path. Ask if they want US Letter instead of A4.
 
 Keep the tailored CV to one page for under ~5 years of experience, two pages at most otherwise.

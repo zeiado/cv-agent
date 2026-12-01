@@ -12,6 +12,9 @@ const LEXICON = (
   "prometheus grafana leadership mentoring stakeholder communication"
 ).split(/\s+/);
 
+/** True for well-known technologies/skills (as opposed to frequent words picked up from the job text). */
+export const isKnownSkill = (term: string) => LEXICON.includes(term);
+
 export interface KeywordHit {
   term: string;
   weight: number;
